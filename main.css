@@ -1,9 +1,3 @@
-/* ==========================================================================
-   Rahal — رحال لوساطة الأعمال
-   Mobile-first. Logical properties throughout so RTL (ar) and LTR (en)
-   share one stylesheet. Theme + language classes live on <html>.
-   ========================================================================== */
-
 /* ---------- Tokens ---------- */
 .rh-light {
   --bg: #FFFFFF;
@@ -382,56 +376,152 @@ section[id] { scroll-margin-top: 80px; }
 .hero {
   position: relative;
   overflow: hidden;
-  padding-block: 56px 72px;
+  padding-block: 48px 72px;
 }
 
-.hero-grid { position: relative; }
+/* faint grid texture that fades out */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 10%, transparent 75%);
+  opacity: 1;
+}
 
-.hero-text {
+.hero-grid {
   position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 40px;
 }
 
-.hero-art {
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.hero-text .cta-row { align-self: stretch; }
+
+.h1-soft { color: var(--muted); }
+
+/* "How it works" panel */
+.flow {
+  position: relative;
+  padding: 28px 24px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 28px 56px -32px rgba(0, 0, 0, .22);
+}
+
+.rh-dark .flow {
+  background: var(--bg-2);
+  box-shadow: none;
+}
+
+.flow-title {
+  margin: 0 0 24px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rh-en .flow-title {
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+.step:last-child { padding-bottom: 0; }
+
+/* connector line between step numbers */
+.step::before {
+  content: "";
   position: absolute;
-  top: -32px;
-  inset-inline-end: -96px;
-  width: 300px;
-  opacity: .55;
-  pointer-events: none;
-  color: var(--wing);
+  inset-inline-start: 17.5px;
+  top: 40px;
+  bottom: 4px;
+  width: 1px;
+  background: var(--line-strong);
 }
 
-.hero-art svg,
-.band-art svg {
-  width: 100%;
-  height: auto;
+.step:last-child::before { display: none; }
+
+.step-num {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
 }
 
-.meta {
+.rh-dark .step-num { background: var(--bg-2); }
+
+.step:first-child .step-num {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+.step-title {
+  margin: 5px 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--fg);
+}
+
+.flow-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 20px;
-  margin-top: 6px;
-  font-size: 14px;
-  color: var(--muted);
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 44px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--fg);
+  text-decoration: none;
 }
 
-.meta a {
+.flow-phone {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  color: var(--muted);
-  text-decoration: none;
+  font-weight: 500;
   transition: color .15s;
 }
 
-.meta a:hover { color: var(--fg); }
+.flow-foot:hover .flow-phone { color: var(--muted); }
 
 /* ---------- About ---------- */
 .about { border-top: 1px solid var(--line); }
@@ -588,15 +678,31 @@ section[id] { scroll-margin-top: 80px; }
   color: var(--band-muted);
 }
 
-/* Wing lines grow out of the band's end edge (right in EN, left in AR) */
+/* Wing lines grow out of the band's end edge (right in EN, left in AR).
+   They live in their own grid cell (never behind the text); the negative
+   inline-end margin (= band padding) lets them touch the band's edge. */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+}
+
+.band-in { order: 1; }
+
 .band-art {
-  position: absolute;
-  inset-inline-end: 0;
-  bottom: 28px;
-  width: 240px;
-  opacity: .5;
+  order: 2;
+  justify-self: end;
+  width: 75%;
+  max-width: 340px;
+  margin-inline-end: -24px;
+  opacity: .6;
   pointer-events: none;
   color: var(--band-line);
+}
+
+.band-art svg {
+  width: 100%;
+  height: auto;
 }
 
 /* ---------- Footer ---------- */
@@ -679,6 +785,8 @@ section[id] { scroll-margin-top: 80px; }
   }
 
   .band { padding: 64px 56px; }
+  .band-art { margin-inline-end: -56px; }
+
 
   .foot-top {
     flex-direction: row;
@@ -706,27 +814,23 @@ section[id] { scroll-margin-top: 80px; }
 @media (min-width: 1024px) {
   .wrap { padding-inline: 40px; }
   .sec { padding-block: 120px; }
-  .hero { padding-block: 112px 136px; }
+  .hero { padding-block: 104px 120px; }
 
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
-    gap: 56px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+    gap: 72px;
     align-items: center;
   }
 
-  .hero-text { gap: 22px; }
+  .hero-text { gap: 24px; }
+  .hero-text .cta-row { align-self: auto; }
 
-  .hero-art {
-    position: relative;
-    top: auto;
-    inset-inline-end: auto;
-    width: 100%;
-    opacity: 1;
-  }
+  .flow { padding: 36px 32px; }
+
 
   .h1 { font-size: 72px; }
-  .rh-en .h1 { font-size: 76px; }
+  .rh-en .h1 { font-size: 64px; }
   .tagline { font-size: 30px; }
   .h2 { font-size: 46px; }
   .lead { font-size: 18px; max-width: 540px; }
@@ -747,14 +851,18 @@ section[id] { scroll-margin-top: 80px; }
   }
 
   .card { padding: 32px; }
-  .band { padding: 88px 80px; }
+  .band {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .65fr);
+    align-items: center;
+    gap: 56px;
+    padding: 88px 80px;
+  }
 
   .band-art {
-    top: 50%;
-    bottom: auto;
-    width: 42%;
-    max-width: 480px;
+    justify-self: stretch;
+    width: auto;
+    max-width: none;
+    margin-inline-end: -80px;
     opacity: .7;
-    transform: translateY(-50%);
   }
 }
